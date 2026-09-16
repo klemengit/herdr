@@ -72,9 +72,11 @@ next_workspace = ["prefix+shift+n", "alt+down"]
 accent = "blue"
 
 # tmux now uses heavy border lines to make the active pane stand out; herdr has
-# no line-weight setting, so a visible gap is the closest equivalent
+# no line-weight setting, so a visible gap is the closest equivalent. Outer
+# borders are herdr's default and box each pane fully, which reads better than
+# tmux-style dividers that only appear between adjacent panes.
 pane_gaps = true
-pane_outer_borders = false
+pane_outer_borders = true
 
 # tmux had no scrollbar column beside its panes
 pane_scrollbars = false
