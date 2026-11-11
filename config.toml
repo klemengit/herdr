@@ -102,3 +102,22 @@ status_indicators = "symbols"
 show_agent_labels_on_pane_borders = true
 [ui.toast]
 delivery = "system"
+
+# Pick a command (prefix+y, Enter copies) or link (prefix+u, Enter opens,
+# Ctrl+Y copies) from the Claude session in the focused pane, in a popup.
+# Script: ~/.local/bin/claude-pick. (Replaced the old SUPER+ALT+C / SUPER+ALT+U Hyprland keys.)
+[[keys.command]]
+key = "prefix+y"
+type = "popup"
+command = "claude-pick --here cmd"
+description = "Claude: pick command"
+width = "80%"
+height = "70%"
+
+[[keys.command]]
+key = "prefix+u"
+type = "popup"
+command = "claude-pick --here url"
+description = "Claude: pick link"
+width = "80%"
+height = "70%"
