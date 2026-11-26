@@ -9,7 +9,8 @@ name = "terminal"
 [theme.custom]
 # The active tab is drawn as panel_bg text on an accent background, so panel_bg
 # has to be dark for it to read - same colors as status-left's "#[fg=black,bg=blue]"
-panel_bg = "black"
+panel_bg = "reset"
+surface_dim = "black"
 
 [terminal]
 # Matches -c "#{pane_current_path}" on every split, window, and session
@@ -18,13 +19,24 @@ new_cwd = "follow"
 [keys]
 prefix = "ctrl+space"
 
+# hc-tui only (branch sidebar-tree): lazyvim-like sidebar in navigate mode (prefix+w)
+navigate_tree = true
+navigate_enter = "l"
+navigate_leave = "h"
+navigate_enter_single = "jump"
+# One chord into the sidebar, like <leader>e for the explorer in LazyVim
+workspace_picker = "alt+e"
+# Go-to list of machines, spaces, tabs and agents (like the app's Ctrl+K).
+# Its default prefix+g is taken by the lazygit popup below.
+goto = "ctrl+k"
+
 # Config and help
 reload_config = "prefix+q"
 help = "prefix+?"
 detach = "prefix+d"
 
 # Copy mode
-copy_mode = "prefix+["
+copy_mode = ["prefix+[", "prefix+m"]
 
 # Panes
 split_horizontal = ["prefix+h", "alt+enter"]
@@ -61,6 +73,20 @@ next_tab = ["prefix+n", "alt+right"]
 move_tab_previous = "alt+shift+left"
 move_tab_next = "alt+shift+right"
 
+# Step through agents (like the app's Alt+Shift+Up/Down)
+previous_agent = ["alt+shift+k", "alt+shift+up"]
+next_agent = ["alt+shift+j", "alt+shift+down"]
+# Back to the agent you were on before, like Ctrl+Tab in a browser;
+# quick repeated presses go further back (hc-tui only)
+# recent_agent = "alt+r"   # off 2026-11-25: pins replace it
+# Next finished agent you have not looked at yet (hc-tui only)
+# next_done_agent = "alt+u"   # off 2026-11-25
+# Working set (hc-tui only): pin/unpin this agent, step through pins in fixed order
+pin_agent = "alt+m"
+next_pinned_agent = "alt+n"
+# Sidebar: roomy <-> compact (hc-tui only)
+toggle_compact = "prefix+t"
+
 # Sessions -> workspaces
 new_workspace = "prefix+shift+c"
 rename_workspace = "prefix+shift+r"
@@ -71,12 +97,39 @@ next_workspace = ["prefix+shift+n", "alt+down"]
 [ui]
 accent = "blue"
 
+# hc-tui only (branch sidebar-tree): agents panel back (2026-11-25), spaces list no agents
+agent_panel = true
+# Agents panel in Ctrl+Tab order (most recently prompted first)
+agent_panel_sort = "priority"
+# Pinned agents on top of the agents panel, numbered; at most 4
+agent_panel_pins = true
+pin_limit = 4
+# agent_cycle = "active"   # off 2026-11-25
+# A done agent counts as seen only after 3 s of looking at it
+seen_after_ms = 3000
+# Ctrl+Tab presses closer together than this step further back (default 1000)
+# recent_agent_window_ms = 400
+# Ctrl+Tab order: only agents you sent a prompt to (Enter) move up
+# recent_agent_order = "prompt"   # off 2026-11-25: pins replace it
+# Ctrl+K: the 3 most recent agents on top (keys 1-3)
+# goto_recent = 3                 # off 2026-11-25
+# Keep that order across hc-tui restarts
+# recent_agent_persist = true    # off 2026-11-25
+# Go-to list (ctrl+k): a line between the list and the key hints
+goto_footer_rule = true
+# Help (prefix+?): the navigation group shows its entry key (hc-tui only)
+help_mode_keys = true
+
 # tmux now uses heavy border lines to make the active pane stand out; herdr has
 # no line-weight setting, so a visible gap is the closest equivalent. Outer
 # borders are herdr's default and box each pane fully, which reads better than
 # tmux-style dividers that only appear between adjacent panes.
 pane_gaps = true
 pane_outer_borders = true
+# Drag the sidebar width by the pane border next to it too (hc-tui only)
+sidebar_drag_border = true
+# Frame a single pane too, to separate it from the sidebar.
+pane_borders = "always"
 
 # tmux had no scrollbar column beside its panes
 pane_scrollbars = false
@@ -97,27 +150,102 @@ tab_bar_right = [{ type = "zoom" }, { type = "hostname" }]
 # the basename of the pane cwd. This is what Hyprland shows in the group bar,
 # and it resolves on the server so remote sessions name the remote host.
 window_title = "{hostname}: {workspace}"
-status_indicators = "symbols"
+status_indicators = "dots"
 
 show_agent_labels_on_pane_borders = true
-[ui.toast]
-delivery = "system"
+# Agent rows (now shown under their space): status and tab name only.
+# No machine name and no "claude-code" line (hc-tui default had both).
+# hc-tui only: compact left offsets for small screens (defaults 1, 2, 1, 2).
+# Agents keep 1 column so they still read as children of their space.
+[ui.sidebar]
+# Roomy vs compact (toggle: prefix+t, remembered). Roomy: an empty line
+# between spaces and two-line agent rows. Compact: [ui.sidebar.compact.*] below.
+start_compact = true
+space_gap = 0
+# Empty line before each machine (work, work2), roomy mode only;
+# compact mode uses [ui.sidebar.compact] machine_gap (0 when unset)
+machine_gap = 1
+machine_padding = 0
+machine_indent = 0
+space_padding = 0
+agent_indent = 1
+# Agents panel: no blank column before the status icon (hc-tui only)
+agent_panel_padding = 0
+# Where you are: accent bar + bold. Navigate cursor: the only row with a background.
+# A space opened with l: ▾.
+focused_style = { marker = "▌", marker_fg = "accent", bold = true }
+cursor_style = { bg = "active_row" }
+open_style = { marker = "▾" }
 
-# Pick a command (prefix+y, Enter copies) or link (prefix+u, Enter opens,
-# Ctrl+Y copies) from the Claude session in the focused pane, in a popup.
-# Script: ~/.local/bin/claude-pick. (Replaced the old SUPER+ALT+C / SUPER+ALT+U Hyprland keys.)
+[ui.sidebar.spaces]
+agents = "none"
+# In spaces with 2+ agents, keep the one you were last on visible; l starts on it.
+show_last_agent = false
+# "assistant (2)": agent count after the name, only when 2 or more; second line is hc-tui's default (branch, git status)
+rows = [["state_icon", "workspace", { token = "agent_count", dim = true, format = "({})", separator = " ", rules = [{ lt = 2, hide = true }] }, { token = "label", name = "just-doc", map = { live = "◇", waiting = "◆" }, priority = ["waiting", "live"], map_only = true, separator = " " }], ["branch", "git_status"]]
+
+[ui.sidebar.agents]
+# ◇ a just-doc page is open, ◆ the agent waits for your Ctrl+Enter there
+rows = [["state_icon", "workspace", { token = "label", name = "just-doc", map = { live = "◇", waiting = "◆" }, map_only = true, separator = " " }], [{ token = "terminal_title_stripped", dim = true }]]
+
+[ui.toast]
+delivery = "terminal"
+
+# Step through code blocks and links (prefix+y) of the Claude session
+# in the focused pane: j/k next/previous, s screen/full view, Tab filter, Enter copies (link: opens),
+# y copies, q quits. Script: ~/.local/bin/claude-hint (old fzf list: claude-pick).
 [[keys.command]]
 key = "prefix+y"
 type = "popup"
-command = "claude-pick --here cmd"
-description = "Claude: pick command"
-width = "80%"
-height = "70%"
+# In hc-tui: drawn exactly over the focused pane, no frame, from a coloured copy of
+# its screen ($HC_FOCUSED_SCREEN), so the hints light up in place. Terminal herdr
+# sets none of these variables and gets the old full-screen popup.
+command = 'claude-hint ${HC_FOCUSED_TERMINAL:+--overlay --hc-terminal "$HC_FOCUSED_TERMINAL"} ${HC_FOCUSED_SCREEN:+--snap "$HC_FOCUSED_SCREEN"} all'
+description = "Claude: step through code and links"
+placement = "pane"
+border = false
+screen = true
+
+
+# Same popups as the Herdr app's prefix mod (prefix+g, prefix+e).
+[[keys.command]]
+key = "prefix+g"
+type = "popup"
+command = "lazygit"
+description = "lazygit"
+width = "90%"
+height = "90%"
 
 [[keys.command]]
-key = "prefix+u"
+key = "prefix+e"
 type = "popup"
-command = "claude-pick --here url"
-description = "Claude: pick link"
-width = "80%"
-height = "70%"
+command = "nvim ."
+description = "nvim"
+width = "90%"
+height = "90%"
+
+# Show the focused agent's latest just-doc page (an HTML page it opened with
+# `just-doc page.html --live`, or a PDF/markdown). Works for agents on remote
+# machines too: their live page comes through an ssh forward.
+[[keys.command]]
+key = "prefix+f"
+command = 'just-doc --hc-terminal "$HC_FOCUSED_TERMINAL" --hc-machine "$HC_FOCUSED_MACHINE" || notify-send -t 2500 just-doc "No just-doc page from this agent"'
+description = "just-doc: this agent's latest page"
+# Run here even when the focused agent is on work/work2 (hc-tui only)
+machine = "local"
+
+# Settings: this file in nvim; after closing, prefix+q reloads it
+[[keys.command]]
+key = "prefix+,"
+type = "popup"
+command = "nvim ~/.config/herdr/config.toml"
+description = "settings (config.toml)"
+width = "90%"
+height = "90%"
+
+# Compact sidebar (laptop): one line per space and per agent
+[ui.sidebar.compact.spaces]
+rows = [["state_icon", "workspace", { token = "agent_count", dim = true, format = "({})", separator = " ", rules = [{ lt = 2, hide = true }] }, { token = "label", name = "just-doc", map = { live = "◇", waiting = "◆" }, priority = ["waiting", "live"], map_only = true, separator = " " }]]
+
+[ui.sidebar.compact.agents]
+rows = [["state_icon", "workspace", { token = "terminal_title_stripped", dim = true, separator = " " }, { token = "label", name = "just-doc", map = { live = "◇", waiting = "◆" }, map_only = true, separator = " " }]]
