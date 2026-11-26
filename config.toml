@@ -234,6 +234,17 @@ description = "just-doc: this agent's latest page"
 # Run here even when the focused agent is on work/work2 (hc-tui only)
 machine = "local"
 
+# Pick one of the focused agent's just-doc pages (all it opened, newest first);
+# fzf: Enter shows it, Esc closes. Runs here, also for agents on work/work2.
+[[keys.command]]
+key = "prefix+shift+f"
+type = "popup"
+command = 'just-doc-pick "$HC_FOCUSED_TERMINAL" "$HC_FOCUSED_MACHINE"'
+description = "just-doc: pick one of this agent's pages"
+machine = "local"
+width = "70%"
+height = "40%"
+
 # Settings: this file in nvim; after closing, prefix+q reloads it
 [[keys.command]]
 key = "prefix+,"
