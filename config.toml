@@ -28,7 +28,7 @@ navigate_enter_single = "jump"
 workspace_picker = "alt+e"
 # Go-to list of machines, spaces, tabs and agents (like the app's Ctrl+K).
 # Its default prefix+g is taken by the lazygit popup below.
-goto = "ctrl+k"
+goto = "alt+g"
 
 # Config and help
 reload_config = "prefix+q"
@@ -111,11 +111,11 @@ seen_after_ms = 3000
 # recent_agent_window_ms = 400
 # Ctrl+Tab order: only agents you sent a prompt to (Enter) move up
 # recent_agent_order = "prompt"   # off 2026-11-25: pins replace it
-# Ctrl+K: the 3 most recent agents on top (keys 1-3)
+# Alt+G: the 3 most recent agents on top (keys 1-3)
 # goto_recent = 3                 # off 2026-11-25
 # Keep that order across hc-tui restarts
 # recent_agent_persist = true    # off 2026-11-25
-# Go-to list (ctrl+k): a line between the list and the key hints
+# Go-to list (alt+g): a line between the list and the key hints
 goto_footer_rule = true
 # Help (prefix+?): the navigation group shows its entry key (hc-tui only)
 help_mode_keys = true
