@@ -19,36 +19,23 @@ new_cwd = "follow"
 [keys]
 prefix = "ctrl+space"
 
-# hc-tui only (branch sidebar-tree): lazyvim-like sidebar in navigate mode (prefix+w)
-navigate_tree = true
-navigate_enter = "l"
-navigate_leave = "h"
-navigate_enter_single = "jump"
-# One chord into the sidebar, like <leader>e for the explorer in LazyVim
-workspace_picker = "alt+e"
-# Go-to list of machines, spaces, tabs and agents (like the app's Ctrl+K).
-# Its default prefix+g is taken by the lazygit popup below.
-goto = "alt+g"
+# Off: the go-to list (its default prefix+g is the lazygit popup below)
+goto = ""
 
 # Config and help
-reload_config = "prefix+q"
 help = "prefix+?"
 detach = "prefix+d"
-
-# Copy mode
-copy_mode = ["prefix+[", "prefix+m"]
 
 # Panes
 split_horizontal = ["prefix+h", "alt+enter"]
 split_vertical = ["prefix+v", "alt+shift+enter"]
 close_pane = ["prefix+x", "alt+esc"]
 zoom = "prefix+z"
-last_pane = "prefix+;"
 
-focus_pane_left = ["ctrl+alt+left", "alt+h"]
-focus_pane_down = ["ctrl+alt+down", "alt+j"]
-focus_pane_up = ["ctrl+alt+up", "alt+k"]
-focus_pane_right = ["ctrl+alt+right", "alt+l"]
+focus_pane_left = "ctrl+alt+left"
+focus_pane_down = "ctrl+alt+down"
+focus_pane_up = "ctrl+alt+up"
+focus_pane_right = "ctrl+alt+right"
 
 resize_mode = ["prefix+ctrl+left", "prefix+ctrl+down", "prefix+ctrl+up", "prefix+ctrl+right"]
 
@@ -57,9 +44,6 @@ resize_pane_left = "ctrl+alt+shift+left"
 resize_pane_down = "ctrl+alt+shift+down"
 resize_pane_up = "ctrl+alt+shift+up"
 resize_pane_right = "ctrl+alt+shift+right"
-
-# No tmux equivalent; herdr's default prefix+shift+p is taken by previous session
-rename_pane = "prefix+shift+o"
 
 # Windows -> tabs
 new_tab = "prefix+c"
@@ -74,18 +58,11 @@ move_tab_previous = "alt+shift+left"
 move_tab_next = "alt+shift+right"
 
 # Step through agents (like the app's Alt+Shift+Up/Down)
-previous_agent = ["ctrl+k", "alt+shift+k", "alt+shift+up"]
-next_agent = ["ctrl+j", "alt+shift+j", "alt+shift+down"]
-# Back to the agent you were on before, like Ctrl+Tab in a browser;
-# quick repeated presses go further back (hc-tui only)
-# recent_agent = "alt+r"   # off 2026-11-25: pins replace it
-# Next finished agent you have not looked at yet (hc-tui only)
-# next_done_agent = "alt+u"   # off 2026-11-25
-# Working set (hc-tui only): pin/unpin this agent, step through pins in fixed order
+previous_agent = ["ctrl+k", "alt+shift+up"]
+next_agent = ["ctrl+j", "alt+shift+down"]
+# Pin/unpin this agent (hc-tui only). The app uses Ctrl+M; in a terminal
+# Ctrl+M can arrive as Enter, so Alt+M here.
 pin_agent = "alt+m"
-next_pinned_agent = "alt+n"
-# Sidebar: roomy <-> compact (hc-tui only)
-toggle_compact = "prefix+t"
 
 # Sessions -> workspaces
 new_workspace = "prefix+shift+c"
@@ -104,21 +81,8 @@ agent_panel_sort = "priority"
 # Pinned agents on top of the agents panel, numbered; at most 4
 agent_panel_pins = true
 pin_limit = 4
-# agent_cycle = "active"   # off 2026-11-25
 # A done agent counts as seen only after 3 s of looking at it
 seen_after_ms = 3000
-# Ctrl+Tab presses closer together than this step further back (default 1000)
-# recent_agent_window_ms = 400
-# Ctrl+Tab order: only agents you sent a prompt to (Enter) move up
-# recent_agent_order = "prompt"   # off 2026-11-25: pins replace it
-# Alt+G: the 3 most recent agents on top (keys 1-3)
-# goto_recent = 3                 # off 2026-11-25
-# Keep that order across hc-tui restarts
-# recent_agent_persist = true    # off 2026-11-25
-# Go-to list (alt+g): a line between the list and the key hints
-goto_footer_rule = true
-# Help (prefix+?): the navigation group shows its entry key (hc-tui only)
-help_mode_keys = true
 
 # tmux now uses heavy border lines to make the active pane stand out; herdr has
 # no line-weight setting, so a visible gap is the closest equivalent. Outer
@@ -158,8 +122,7 @@ show_agent_labels_on_pane_borders = true
 # hc-tui only: compact left offsets for small screens (defaults 1, 2, 1, 2).
 # Agents keep 1 column so they still read as children of their space.
 [ui.sidebar]
-# Roomy vs compact (toggle: prefix+t, remembered). Roomy: an empty line
-# between spaces and two-line agent rows. Compact: [ui.sidebar.compact.*] below.
+# Compact rows only, like the app: [ui.sidebar.compact.*] below.
 start_compact = true
 space_gap = 0
 # Empty line before each machine (work, work2), roomy mode only;
@@ -171,15 +134,11 @@ space_padding = 0
 agent_indent = 1
 # Agents panel: no blank column before the status icon (hc-tui only)
 agent_panel_padding = 0
-# Where you are: accent bar + bold. Navigate cursor: the only row with a background.
-# A space opened with l: ▾.
+# Where you are: accent bar + bold.
 focused_style = { marker = "▌", marker_fg = "accent", bold = true }
-cursor_style = { bg = "active_row" }
-open_style = { marker = "▾" }
 
 [ui.sidebar.spaces]
 agents = "none"
-# In spaces with 2+ agents, keep the one you were last on visible; l starts on it.
 show_last_agent = false
 # "assistant (2)": agent count after the name, only when 2 or more; second line is hc-tui's default (branch, git status)
 rows = [["state_icon", "workspace", { token = "agent_count", dim = true, format = "({})", separator = " ", rules = [{ lt = 2, hide = true }] }, { token = "label", name = "just-doc", map = { live = "◇", waiting = "◆" }, priority = ["waiting", "live"], map_only = true, separator = " " }], ["branch", "git_status"]]
@@ -234,25 +193,7 @@ description = "just-doc: this agent's latest page"
 # Run here even when the focused agent is on work/work2 (hc-tui only)
 machine = "local"
 
-# Pick one of the focused agent's just-doc pages (all it opened, newest first);
-# fzf: Enter shows it, Esc closes. Runs here, also for agents on work/work2.
-[[keys.command]]
-key = "prefix+shift+f"
-type = "popup"
-command = 'just-doc-pick "$HC_FOCUSED_TERMINAL" "$HC_FOCUSED_MACHINE"'
-description = "just-doc: pick one of this agent's pages"
-machine = "local"
-width = "70%"
-height = "40%"
 
-# Settings: this file in nvim; after closing, prefix+q reloads it
-[[keys.command]]
-key = "prefix+,"
-type = "popup"
-command = "nvim ~/.config/herdr/config.toml"
-description = "settings (config.toml)"
-width = "90%"
-height = "90%"
 
 # Compact sidebar (laptop): one line per space and per agent
 [ui.sidebar.compact.spaces]
