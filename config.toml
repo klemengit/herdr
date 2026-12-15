@@ -31,6 +31,8 @@ split_horizontal = ["prefix+h", "alt+enter"]
 split_vertical = ["prefix+v", "alt+shift+enter"]
 close_pane = ["prefix+x", "alt+esc"]
 zoom = "prefix+z"
+# Select and copy with vim keys (v, y, /); prefix+[ is the default key
+copy_mode = ["prefix+m", "prefix+["]
 
 focus_pane_left = ["ctrl+alt+left", "alt+h"]
 focus_pane_down = ["ctrl+alt+down", "alt+j"]
